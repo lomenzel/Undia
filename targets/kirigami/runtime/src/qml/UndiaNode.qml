@@ -131,6 +131,7 @@ Loader {
             id: btn
             readonly property string kind: root.props.kind || "default"
 
+            enabled: root.props.enabled !== false
             text: root.props.label || ""
             icon.name: root.props.icon || ""
             flat: kind === "flat"
@@ -155,6 +156,7 @@ Loader {
     Component {
         id: checkBoxComponent
         QQC2.CheckBox {
+            enabled: root.props.enabled !== false
             text: root.props.label || ""
             checked: Boolean(root.props.checked)
             onToggled: {
@@ -178,6 +180,7 @@ Loader {
             QQC2.TextField {
                 id: field
                 Layout.fillWidth: true
+                enabled: root.props.enabled !== false
                 implicitWidth: Kirigami.Units.gridUnit * 14
                 readonly property string modelText: root.props.value || ""
                 text: modelText
@@ -242,6 +245,7 @@ Loader {
             QQC2.Slider {
                 id: slider
                 Layout.fillWidth: true
+                enabled: root.props.enabled !== false
                 from: root.props.from !== undefined ? root.props.from : 0
                 to: root.props.to !== undefined ? root.props.to : 100
                 stepSize: root.props.stepSize !== undefined ? root.props.stepSize : 1
@@ -289,6 +293,7 @@ Loader {
             QQC2.RangeSlider {
                 id: rslider
                 Layout.fillWidth: true
+                enabled: root.props.enabled !== false
                 from: root.props.from !== undefined ? root.props.from : 0
                 to: root.props.to !== undefined ? root.props.to : 100
                 stepSize: root.props.stepSize !== undefined ? root.props.stepSize : 1

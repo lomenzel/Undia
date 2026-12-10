@@ -5,6 +5,7 @@ in
 {
   imports = [
     ./storage.nix
+    ./time.nix
   ];
 
   options = {

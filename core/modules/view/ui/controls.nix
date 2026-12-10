@@ -47,6 +47,11 @@ in
           default = "";
           description = "Freedesktop icon name, empty for none.";
         };
+        enabled = {
+          type = types.bool;
+          default = true;
+          description = "Whether the button accepts clicks.";
+        };
         onClick = {
           type = types.raw;
           default = null;
@@ -59,10 +64,16 @@ in
           label,
           kind,
           icon,
+          enabled,
           ...
         }:
         {
-          inherit label kind icon;
+          inherit
+            label
+            kind
+            icon
+            enabled
+            ;
         };
       toHandlers = _: { onClick, ... }: { inherit onClick; };
     };
@@ -140,6 +151,11 @@ in
           default = "";
           description = "Label shown above the field.";
         };
+        enabled = {
+          type = types.bool;
+          default = true;
+          description = "Whether the field accepts editing.";
+        };
         onChange = {
           type = types.raw;
           default = null;
@@ -157,10 +173,16 @@ in
           value,
           placeholder,
           label,
+          enabled,
           ...
         }:
         {
-          inherit value placeholder label;
+          inherit
+            value
+            placeholder
+            label
+            enabled
+            ;
         };
       toHandlers =
         _:
@@ -187,13 +209,28 @@ in
           default = false;
           description = "Whether the checkbox is checked.";
         };
+        enabled = {
+          type = types.bool;
+          default = true;
+          description = "Whether the checkbox accepts toggling.";
+        };
         onToggle = {
           type = types.raw;
           default = null;
           description = "Transition run when toggled: newChecked: { state, effect }.";
         };
       };
-      toProps = _: { label, checked, ... }: { inherit label checked; };
+      toProps =
+        _:
+        {
+          label,
+          checked,
+          enabled,
+          ...
+        }:
+        {
+          inherit label checked enabled;
+        };
       toHandlers = _: { onToggle, ... }: { inherit onToggle; };
     };
 
@@ -220,6 +257,11 @@ in
           default = 0;
           description = "Current slider value.";
         };
+        enabled = {
+          type = types.bool;
+          default = true;
+          description = "Whether the slider accepts input.";
+        };
         onChange = {
           type = types.raw;
           default = null;
@@ -235,6 +277,7 @@ in
           to,
           stepSize,
           value,
+          enabled,
           ...
         }:
         {
@@ -245,6 +288,7 @@ in
             to
             stepSize
             value
+            enabled
             ;
         };
       toHandlers = _: { onChange, ... }: { inherit onChange; };
@@ -278,6 +322,11 @@ in
           default = 100;
           description = "Current upper handle value.";
         };
+        enabled = {
+          type = types.bool;
+          default = true;
+          description = "Whether the slider accepts input.";
+        };
         onChange = {
           type = types.raw;
           default = null;
@@ -294,6 +343,7 @@ in
           stepSize,
           low,
           high,
+          enabled,
           ...
         }:
         {
@@ -305,6 +355,7 @@ in
             stepSize
             low
             high
+            enabled
             ;
         };
       toHandlers = _: { onChange, ... }: { inherit onChange; };

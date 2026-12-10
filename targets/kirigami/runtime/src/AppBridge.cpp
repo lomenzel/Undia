@@ -315,6 +315,42 @@ std::vector<AppBridge::SubscriptionSpec> AppBridge::parseSubscriptions(const Val
                 includeLocal,
                 cb,
             });
+        } else if (provider == QLatin1String("Time") && type == QLatin1String("Every")) {
+            if (!item.hasAttr("onTick")) {
+                throw std::runtime_error("Sub.Time requires an 'onTick' callback");
+            }
+            Value cb = item["onTick"];
+            cb.force();
+            if (!cb.isFunction()) {
+                throw std::runtime_error("Sub.Time 'onTick' must be a function");
+            }
+            if (!item.hasAttr("intervalMs")) {
+                throw std::runtime_error("Sub.Time requires an 'intervalMs' number");
+            }
+            Value iv = item["intervalMs"];
+            iv.force();
+            if (iv.type != Value::Type::Int && iv.type != Value::Type::Float) {
+                throw std::runtime_error("Sub.Time 'intervalMs' must be a number");
+            }
+            const qint64 intervalMs =
+                iv.type == Value::Type::Int ? iv.asInt()
+                                            : static_cast<qint64>(iv.asFloat());
+            if (intervalMs <= 0) {
+                throw std::runtime_error("Sub.Time 'intervalMs' must be positive");
+            }
+
+            const QString baseKey =
+                QStringLiteral("Time:Every:") + QString::number(intervalMs);
+            const int occ = seenCounts.value(baseKey, 0);
+            seenCounts[baseKey] = occ + 1;
+
+            SubscriptionSpec spec;
+            spec.subKey = baseKey + QLatin1Char('#') + QString::number(occ);
+            spec.provider = provider;
+            spec.type = type;
+            spec.callback = cb;
+            spec.intervalMs = intervalMs;
+            specs.push_back(std::move(spec));
         } else {
             qWarning() << "undia: subscription not supported:" << provider << type;
         }
@@ -348,6 +384,8 @@ void AppBridge::commit(const Value &state, Frame &&frame) {
         }
     }
     m_storage.updateWatchedNamespaces(watchedNamespaces);
+
+    syncTimeSubscriptions();
 
     emit treeChanged();
 
@@ -495,7 +533,81 @@ void AppBridge::runEffect(const Value &effect) {
         return;
     }
 
+    if (type == QLatin1String("TimeAfter")) {
+        if (!effect.hasAttr("delayMs")) return;
+        Value d = effect["delayMs"];
+        d.force();
+        if (d.type != Value::Type::Int && d.type != Value::Type::Float) {
+            qWarning() << "undia: TimeAfter 'delayMs' must be a number";
+            return;
+        }
+        const qint64 delayMs =
+            d.type == Value::Type::Int ? d.asInt() : static_cast<qint64>(d.asFloat());
+        if (delayMs < 0) {
+            qWarning() << "undia: TimeAfter 'delayMs' must not be negative";
+            return;
+        }
+
+        if (!effect.hasAttr("onResult")) return;
+        Value cb = effect["onResult"];
+        cb.force();
+        if (cb.isNull() || !cb.isFunction()) return;
+
+        // Asynchronous by design: the callback runs on a later event-loop
+        // turn, so applyTransitionResult injects the then-current m_state.
+        QTimer::singleShot(delayMs, this, [this, cb]() {
+            try {
+                applyTransitionResult(cb(Value::fromSet({})));
+            } catch (const std::exception &e) {
+                qWarning() << "undia: TimeAfter callback failed:" << e.what();
+            }
+        });
+        return;
+    }
+
     qWarning() << "undia: effect not supported:" << type;
+}
+
+void AppBridge::syncTimeSubscriptions() {
+    // Keep one QTimer per active Time/Every subscription, keyed by subKey.
+    // A subKey encodes the interval, so a changed interval means a new key:
+    // the old timer is stopped and removed, the new one starts fresh.
+    QSet<QString> activeKeys;
+    for (const auto &s : m_activeSubs) {
+        if (s.provider != QLatin1String("Time") || s.type != QLatin1String("Every"))
+            continue;
+        activeKeys.insert(s.subKey);
+        if (m_timeTimers.contains(s.subKey))
+            continue;
+
+        QTimer *timer = new QTimer(this);
+        timer->setInterval(s.intervalMs);
+        const QString key = s.subKey;
+        connect(timer, &QTimer::timeout, this, [this, key]() {
+            auto it = std::find_if(m_activeSubs.begin(), m_activeSubs.end(),
+                                   [&](const SubscriptionSpec &sp) { return sp.subKey == key; });
+            if (it == m_activeSubs.end())
+                return; // unsubscribed between commit and timeout
+            try {
+                Value cb = it->callback;
+                applyTransitionResult(cb(Value::fromSet({})));
+            } catch (const std::exception &e) {
+                qWarning() << "undia: time subscription callback failed:" << e.what();
+            }
+        });
+        timer->start();
+        m_timeTimers.insert(s.subKey, timer);
+    }
+
+    for (auto it = m_timeTimers.begin(); it != m_timeTimers.end();) {
+        if (!activeKeys.contains(it.key())) {
+            it.value()->stop();
+            it.value()->deleteLater();
+            it = m_timeTimers.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 void AppBridge::dispatchStorageEvent(const std::vector<QString> &subKeys,

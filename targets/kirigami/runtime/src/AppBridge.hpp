@@ -4,9 +4,12 @@
 #include <QObject>
 #include <QString>
 #include <QVariantMap>
+#include <QHash>
 #include <QtQml/qqmlregistration.h>
 #include "StorageManager.hpp"
 #include "wechselbalg.hpp"
+
+class QTimer;
 
 class AppBridge : public QObject {
     Q_OBJECT
@@ -41,6 +44,7 @@ private:
         bool emitInitial = false;
         bool includeLocal = false;
         Value callback;
+        qint64 intervalMs = 0; // Time/Every only
     };
 
     // Everything derived from one state. Built completely before anything is committed.
@@ -59,6 +63,7 @@ private:
     void applyTransitionResult(const Value &resIn);
     void deliverInitialStorageSubscriptions(const std::vector<QString> &subKeys);
     void dispatchStorageEvent(const std::vector<QString> &subKeys, const StorageChangeEvent &ev);
+    void syncTimeSubscriptions();
 
     QString m_title;
     Value m_state;
@@ -67,5 +72,6 @@ private:
     QVariantMap m_tree;
     std::vector<Value> m_handlers;
     std::vector<SubscriptionSpec> m_activeSubs;
+    QHash<QString, QTimer *> m_timeTimers;
     StorageManager m_storage;
 };
