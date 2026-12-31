@@ -1,6 +1,10 @@
-{ lib }:
+{
+  lib,
+  undiaTypes,
+  undiaRegistry,
+}:
 let
-  registry = lib.undiaRegistry;
+  registry = undiaRegistry;
   entries = {
     get = registry.entry {
       value =
@@ -25,7 +29,7 @@ let
           description = "Storage namespace.";
         };
         onResult = {
-          type = lib.undiaTypes.function;
+          type = undiaTypes.function;
           description = "Callback invoked with the stored value.";
         };
       };
@@ -65,7 +69,7 @@ let
           description = "Storage namespace.";
         };
         onResult = {
-          type = lib.types.nullOr lib.undiaTypes.function;
+          type = lib.types.nullOr undiaTypes.function;
           default = null;
           description = "Optional callback invoked after the write.";
         };
@@ -96,7 +100,7 @@ let
           description = "Storage namespace.";
         };
         onResult = {
-          type = lib.types.nullOr lib.undiaTypes.function;
+          type = lib.types.nullOr undiaTypes.function;
           default = null;
           description = "Optional callback invoked after the removal.";
         };
@@ -139,7 +143,7 @@ let
           description = "Include stored values in the result.";
         };
         onResult = {
-          type = lib.undiaTypes.function;
+          type = undiaTypes.function;
           description = "Callback invoked with the listed entries.";
         };
       };
@@ -170,7 +174,7 @@ let
           description = "Storage namespace.";
         };
         onResult = {
-          type = lib.types.nullOr lib.undiaTypes.function;
+          type = lib.types.nullOr undiaTypes.function;
           default = null;
           description = "Optional callback invoked after clearing.";
         };

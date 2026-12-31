@@ -2,9 +2,11 @@
 {
   lib,
   config,
+  undiaTypes,
   ...
 }:
 {
+  imports = [ ./reactive.nix ];
 
   options = {
     meta = {
@@ -14,12 +16,12 @@
         description = "Application name, also used as the default title.";
       };
       license = lib.mkOption {
-        type = lib.undiaTypes.attrs;
+        type = undiaTypes.attrs;
         default = { };
         description = "License metadata for the application.";
       };
       maintainers = lib.mkOption {
-        type = lib.types.listOf lib.undiaTypes.attrs;
+        type = lib.types.listOf undiaTypes.attrs;
         default = [ ];
         description = "Maintainer metadata for the application.";
       };
@@ -45,13 +47,16 @@
     };
 
     init = lib.mkOption {
-      type = lib.undiaTypes.function;
+      type = undiaTypes.function;
       description = "The init function taking in flags and target and returning { state, effect } where effect is defered and a function {config}: effect";
     };
 
     reactive = lib.mkOption {
       type = lib.types.deferredModuleWith {
-        staticModules = [ ./view ];
+        staticModules = [
+          ./view
+          ./reactive.nix
+        ];
       };
       description = "The view module definition.";
     };

@@ -90,5 +90,7 @@ let
   };
 in
 {
-  inherit undiaTypes undiaRegistry;
+  config._module.args = {
+    inherit undiaTypes undiaRegistry;
+  };
 }

@@ -1,8 +1,12 @@
 # modules/view/ui/layout.nix
-{ lib }:
+{
+  lib,
+  undiaTypes,
+  undiaRegistry,
+}:
 let
   inherit (lib) types;
-  componentImpl = (import ./component.nix { inherit lib; }).component;
+  componentImpl = (import ./component.nix { inherit lib undiaTypes undiaRegistry; }).component;
   component = args: componentImpl (args // { file = ./layout.nix; });
 
   # Semantic spacing scale: the target maps these to its own units (never pixels)
@@ -144,7 +148,7 @@ in
           description = "Optional header title for the page.";
         };
         onBack = {
-          type = lib.undiaTypes.transition;
+          type = undiaTypes.transition;
           default = null;
           description = "Optional back-button transition in the page header.";
         };

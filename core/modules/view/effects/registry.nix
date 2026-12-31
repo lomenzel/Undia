@@ -1,8 +1,12 @@
-{ lib }:
+{
+  lib,
+  undiaTypes,
+  undiaRegistry,
+}:
 let
-  registry = lib.undiaRegistry;
-  storage = import ./storage.nix { inherit lib; };
-  time = import ./time.nix { inherit lib; };
+  registry = undiaRegistry;
+  storage = import ./storage.nix { inherit lib undiaTypes undiaRegistry; };
+  time = import ./time.nix { inherit lib undiaTypes undiaRegistry; };
 in
 {
   noop = registry.entry {
@@ -12,7 +16,7 @@ in
     };
     description = "Do nothing.";
     mkDefault = true;
-    type = lib.undiaTypes.attrs;
+    type = undiaTypes.attrs;
     file = ./registry.nix;
   };
 
@@ -25,7 +29,7 @@ in
     mkDefault = true;
     primary = {
       name = "effects";
-      type = lib.types.listOf lib.undiaTypes.effect;
+      type = lib.types.listOf undiaTypes.effect;
       description = "Effects to execute together.";
     };
     file = ./registry.nix;
@@ -54,7 +58,7 @@ in
         description = "Maximum generated value.";
       };
       onResult = {
-        type = lib.undiaTypes.function;
+        type = undiaTypes.function;
         description = "Callback invoked with the generated integer.";
       };
     };
@@ -72,7 +76,7 @@ in
     mkDefault = true;
     primary = {
       name = "onResult";
-      type = lib.undiaTypes.function;
+      type = undiaTypes.function;
       description = "Callback invoked with the generated integer.";
     };
     file = ./registry.nix;

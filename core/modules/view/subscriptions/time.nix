@@ -1,7 +1,11 @@
 # modules/view/subscriptions/time.nix
-{ lib }:
+{
+  lib,
+  undiaTypes,
+  undiaRegistry,
+}:
 let
-  registry = lib.undiaRegistry;
+  registry = undiaRegistry;
   entries = {
     every = registry.entry {
       value =
@@ -21,7 +25,7 @@ let
           description = "Interval between ticks in milliseconds.";
         };
         onTick = {
-          type = lib.undiaTypes.function;
+          type = undiaTypes.function;
           description = "Callback invoked at each interval.";
         };
       };

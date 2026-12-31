@@ -2,6 +2,7 @@
 {
   lib,
   config,
+  undiaTypes,
   ...
 }:
 let
@@ -16,11 +17,11 @@ in
 
   options = {
     view = mkOption {
-      type = lib.undiaTypes.node;
+      type = undiaTypes.node;
       description = "The evaluated root component tree to be displayed.";
     };
     subscriptions = lib.mkOption {
-      type = lib.types.listOf lib.undiaTypes.subscription;
+      type = lib.types.listOf undiaTypes.subscription;
       default = [ ];
       description = "Subscriptions";
     };

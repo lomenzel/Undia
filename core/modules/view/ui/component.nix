@@ -1,7 +1,11 @@
-{ lib }:
+{
+  lib,
+  undiaTypes,
+  undiaRegistry,
+}:
 let
   mkComponent = import ./mkComponent.nix { inherit lib; };
-  registry = lib.undiaRegistry;
+  registry = undiaRegistry;
 in
 {
   component =
@@ -33,6 +37,6 @@ in
       value = mkComponent args';
       options = args.options or { };
       inherit description primary file;
-      type = lib.undiaTypes.function;
+      type = undiaTypes.function;
     };
 }

@@ -38,7 +38,6 @@
           }
         );
       treefmtEval = eachSystem ({ pkgs, ... }: treefmt-nix.lib.evalModule pkgs ./treefmt.nix);
-      coreLib = import ((builtins.path { path = ./core; }) + "/lib");
     in
     {
       overlays.default = nixpkgs.lib.composeManyExtensions [
@@ -52,13 +51,6 @@
             };
           in
           {
-            lib = prev.lib.extend (
-              lfinal: lprev:
-              coreLib {
-                lib = lfinal;
-              }
-            );
-
             undiaPlatform = final.lib.recursiveUpdate (prev.undiaPlatform or { }) ({
               inherit (platform) buildApplication mkUndiaIR;
               targets = (prev.undiaPlatform.targets or { }) // {
@@ -95,15 +87,6 @@
         { pkgs, ... }:
         let
           documentation = import ./core/lib/documentation.nix { lib = pkgs.lib; };
-          uiComponents = import ./core/modules/view/ui/components.nix { lib = pkgs.lib; };
-          effectEntries = import ./core/modules/view/effects/registry.nix { lib = pkgs.lib; };
-          subscriptionEntries = import ./core/modules/view/subscriptions/registry.nix { lib = pkgs.lib; };
-
-          generatedReactiveDocs =
-            prefix:
-            documentation.docEntries (prefix ++ [ "UI" ]) uiComponents
-            // documentation.docEntries (prefix ++ [ "Effects" ]) effectEntries
-            // documentation.docEntries (prefix ++ [ "Sub" ]) subscriptionEntries;
 
           appEval = pkgs.lib.evalModules {
             modules = [
@@ -121,6 +104,16 @@
               }
             ];
           };
+
+          uiComponents = reactiveEval.config.uiComponents;
+          effectEntries = reactiveEval.config.effectEntries;
+          subscriptionEntries = reactiveEval.config.subscriptionEntries;
+
+          generatedReactiveDocs =
+            prefix:
+            documentation.docEntries (prefix ++ [ "UI" ]) uiComponents
+            // documentation.docEntries (prefix ++ [ "Effects" ]) effectEntries
+            // documentation.docEntries (prefix ++ [ "Sub" ]) subscriptionEntries;
         in
         rec {
           default = counter;
@@ -135,12 +128,20 @@
               warningsAreErrors = true;
               options = builtins.removeAttrs (appEval.options // generatedReactiveDocs [ "reactive" ]) [
                 "_module"
+                "uiComponents"
+                "effectEntries"
+                "subscriptionEntries"
               ];
             }).optionsJSON;
           docsReactive =
             (pkgs.nixosOptionsDoc {
               warningsAreErrors = true;
-              options = builtins.removeAttrs (reactiveEval.options // generatedReactiveDocs [ ]) [ "_module" ];
+              options = builtins.removeAttrs (reactiveEval.options // generatedReactiveDocs [ ]) [
+                "_module"
+                "uiComponents"
+                "effectEntries"
+                "subscriptionEntries"
+              ];
             }).optionsJSON;
         }
       );

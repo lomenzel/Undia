@@ -1,6 +1,10 @@
-{ lib }:
+{
+  lib,
+  undiaTypes,
+  undiaRegistry,
+}:
 let
-  registry = lib.undiaRegistry;
+  registry = undiaRegistry;
   entries = {
     onChange = registry.entry {
       value =
@@ -60,7 +64,7 @@ let
           description = "Optional subscription identifier.";
         };
         onChange = {
-          type = lib.undiaTypes.function;
+          type = undiaTypes.function;
           description = "Callback invoked when the storage changes.";
         };
       };
@@ -125,7 +129,7 @@ let
           description = "Optional subscription identifier.";
         };
         onChange = {
-          type = lib.undiaTypes.function;
+          type = undiaTypes.function;
           description = "Callback invoked when the storage changes.";
         };
       };

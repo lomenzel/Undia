@@ -1,8 +1,12 @@
 # modules/view/ui/controls.nix
-{ lib }:
+{
+  lib,
+  undiaTypes,
+  undiaRegistry,
+}:
 let
   inherit (lib) types;
-  componentImpl = (import ./component.nix { inherit lib; }).component;
+  componentImpl = (import ./component.nix { inherit lib undiaTypes undiaRegistry; }).component;
   component = args: componentImpl (args // { file = ./controls.nix; });
 
   labelOptions = {
@@ -50,7 +54,7 @@ in
           description = "Whether the button accepts clicks.";
         };
         onClick = {
-          type = lib.undiaTypes.transition;
+          type = undiaTypes.transition;
           default = null;
           description = "Transition run when the button is clicked: a function or { state, effect }.";
         };
@@ -160,12 +164,12 @@ in
           description = "Whether the field accepts editing.";
         };
         onChange = {
-          type = lib.undiaTypes.transition;
+          type = undiaTypes.transition;
           default = null;
           description = "Transition run when the text is edited: newText: { state, effect }.";
         };
         onSubmit = {
-          type = lib.undiaTypes.transition;
+          type = undiaTypes.transition;
           default = null;
           description = "Transition run when Enter is pressed (onAccepted): text: { state, effect }.";
         };
@@ -219,7 +223,7 @@ in
           description = "Whether the checkbox accepts toggling.";
         };
         onToggle = {
-          type = lib.undiaTypes.transition;
+          type = undiaTypes.transition;
           default = null;
           description = "Transition run when toggled: newChecked: { state, effect }.";
         };
@@ -268,7 +272,7 @@ in
           description = "Whether the slider accepts input.";
         };
         onChange = {
-          type = lib.undiaTypes.transition;
+          type = undiaTypes.transition;
           default = null;
           description = "Transition run when moved: newValue: { state, effect }.";
         };
@@ -334,7 +338,7 @@ in
           description = "Whether the slider accepts input.";
         };
         onChange = {
-          type = lib.undiaTypes.transition;
+          type = undiaTypes.transition;
           default = null;
           description = "Transition run when either handle moves: { low, high }: { state, effect }.";
         };

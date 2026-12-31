@@ -1,7 +1,11 @@
 # modules/view/effects/time.nix
-{ lib }:
+{
+  lib,
+  undiaTypes,
+  undiaRegistry,
+}:
 let
-  registry = lib.undiaRegistry;
+  registry = undiaRegistry;
   entries = {
     after = registry.entry {
       value =
@@ -20,7 +24,7 @@ let
           description = "Delay in milliseconds.";
         };
         onResult = {
-          type = lib.undiaTypes.function;
+          type = undiaTypes.function;
           description = "Callback invoked after the delay.";
         };
       };
