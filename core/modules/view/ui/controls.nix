@@ -1,12 +1,9 @@
 # modules/view/ui/controls.nix
-{
-  lib,
-  config,
-  ...
-}:
+{ lib }:
 let
   inherit (lib) types;
-  mkComponent = import ./mkComponent.nix { inherit lib; };
+  componentImpl = (import ./component.nix { inherit lib; }).component;
+  component = args: componentImpl (args // { file = ./controls.nix; });
 
   labelOptions = {
     label = {
@@ -22,10 +19,10 @@ let
   };
 in
 {
-  config.UI = {
-
-    Button = mkComponent {
+  components = {
+    Button = component {
       name = "Button";
+      description = "Push button that triggers a transition.";
       # no primary: the caller's attrs are the input, described by options
       options = {
         label = {
@@ -53,7 +50,7 @@ in
           description = "Whether the button accepts clicks.";
         };
         onClick = {
-          type = types.raw;
+          type = lib.undiaTypes.transition;
           default = null;
           description = "Transition run when the button is clicked: a function or { state, effect }.";
         };
@@ -78,9 +75,12 @@ in
       toHandlers = _: { onClick, ... }: { inherit onClick; };
     };
 
-    Text = mkComponent {
+    Text = component {
       name = "Text";
+      description = "Text with a semantic variant.";
       primary = types.str;
+      primaryDescription = "Text content to display.";
+      primaryName = "text";
       options = {
         variant = {
           type = types.enum [
@@ -99,8 +99,9 @@ in
     };
 
     # Status message shown inline. Empty text means: not shown.
-    Message = mkComponent {
+    Message = component {
       name = "Message";
+      description = "Inline status message.";
       options = {
         kind = {
           type = types.enum [
@@ -121,8 +122,9 @@ in
       toProps = _: { kind, text, ... }: { inherit kind text; };
     };
 
-    ProgressBar = mkComponent {
+    ProgressBar = component {
       name = "ProgressBar";
+      description = "Progress indicator with a value between 0 and 1.";
       options = {
         value = {
           type = types.number;
@@ -133,8 +135,9 @@ in
       toProps = _: { value, ... }: { inherit value; };
     };
 
-    TextField = mkComponent {
+    TextField = component {
       name = "TextField";
+      description = "Single-line text input.";
       options = {
         value = {
           type = types.str;
@@ -157,12 +160,12 @@ in
           description = "Whether the field accepts editing.";
         };
         onChange = {
-          type = types.raw;
+          type = lib.undiaTypes.transition;
           default = null;
           description = "Transition run when the text is edited: newText: { state, effect }.";
         };
         onSubmit = {
-          type = types.raw;
+          type = lib.undiaTypes.transition;
           default = null;
           description = "Transition run when Enter is pressed (onAccepted): text: { state, effect }.";
         };
@@ -196,8 +199,9 @@ in
         };
     };
 
-    CheckBox = mkComponent {
+    CheckBox = component {
       name = "CheckBox";
+      description = "Boolean checkbox.";
       options = {
         label = {
           type = types.str;
@@ -215,7 +219,7 @@ in
           description = "Whether the checkbox accepts toggling.";
         };
         onToggle = {
-          type = types.raw;
+          type = lib.undiaTypes.transition;
           default = null;
           description = "Transition run when toggled: newChecked: { state, effect }.";
         };
@@ -234,8 +238,9 @@ in
       toHandlers = _: { onToggle, ... }: { inherit onToggle; };
     };
 
-    Slider = mkComponent {
+    Slider = component {
       name = "Slider";
+      description = "Single-value slider.";
       options = labelOptions // {
         from = {
           type = types.number;
@@ -263,7 +268,7 @@ in
           description = "Whether the slider accepts input.";
         };
         onChange = {
-          type = types.raw;
+          type = lib.undiaTypes.transition;
           default = null;
           description = "Transition run when moved: newValue: { state, effect }.";
         };
@@ -294,8 +299,9 @@ in
       toHandlers = _: { onChange, ... }: { inherit onChange; };
     };
 
-    RangeSlider = mkComponent {
+    RangeSlider = component {
       name = "RangeSlider";
+      description = "Slider with lower and upper handles.";
       options = labelOptions // {
         from = {
           type = types.number;
@@ -328,7 +334,7 @@ in
           description = "Whether the slider accepts input.";
         };
         onChange = {
-          type = types.raw;
+          type = lib.undiaTypes.transition;
           default = null;
           description = "Transition run when either handle moves: { low, high }: { state, effect }.";
         };

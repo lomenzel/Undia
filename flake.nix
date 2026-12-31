@@ -87,7 +87,37 @@
         );
 
       packages = eachSystem (
-        { pkgs, ... }: rec {
+        { pkgs, ... }:
+        let
+          documentation = import ./core/lib/documentation.nix { lib = pkgs.lib; };
+          uiComponents = import ./core/modules/view/ui/components.nix { lib = pkgs.lib; };
+          effectEntries = import ./core/modules/view/effects/registry.nix { lib = pkgs.lib; };
+          subscriptionEntries = import ./core/modules/view/subscriptions/registry.nix { lib = pkgs.lib; };
+
+          generatedReactiveDocs =
+            prefix:
+            documentation.docEntries (prefix ++ [ "UI" ]) uiComponents
+            // documentation.docEntries (prefix ++ [ "Effects" ]) effectEntries
+            // documentation.docEntries (prefix ++ [ "Sub" ]) subscriptionEntries;
+
+          appEval = pkgs.lib.evalModules {
+            modules = [
+              ./core/modules/default.nix
+              {
+                config._module.check = false;
+              }
+            ];
+          };
+          reactiveEval = pkgs.lib.evalModules {
+            modules = [
+              (pkgs.lib.evalModules { modules = [ ./core/modules/default.nix ]; }).config.reactive
+              {
+                config._module.check = false;
+              }
+            ];
+          };
+        in
+        rec {
           default = counter;
           counter = pkgs.undiaPlatform.buildApplication {
             src = ./examples/counter;
@@ -97,33 +127,15 @@
           };
           docsApp =
             (pkgs.nixosOptionsDoc {
-              warningsAreErrors = false;
-              options =
-                builtins.removeAttrs
-                  (pkgs.lib.evalModules {
-                    modules = [
-                      ./core/modules/default.nix
-                      {
-                        config._module.check = false;
-                      }
-                    ];
-                  }).options
-                  [ "_module" ];
+              warningsAreErrors = true;
+              options = builtins.removeAttrs (appEval.options // generatedReactiveDocs [ "reactive" ]) [
+                "_module"
+              ];
             }).optionsJSON;
           docsReactive =
             (pkgs.nixosOptionsDoc {
-              warningsAreErrors = false;
-              options =
-                builtins.removeAttrs
-                  (pkgs.lib.evalModules {
-                    modules = [
-                      (pkgs.lib.evalModules { modules = [ ./core/modules/default.nix ]; }).config.reactive
-                      {
-                        config._module.check = false;
-                      }
-                    ];
-                  }).options
-                  [ "_module" ];
+              warningsAreErrors = true;
+              options = builtins.removeAttrs (reactiveEval.options // generatedReactiveDocs [ ]) [ "_module" ];
             }).optionsJSON;
         }
       );

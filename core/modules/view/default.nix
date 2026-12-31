@@ -16,11 +16,11 @@ in
 
   options = {
     view = mkOption {
-      type = types.raw;
+      type = lib.undiaTypes.node;
       description = "The evaluated root component tree to be displayed.";
     };
     subscriptions = lib.mkOption {
-      type = lib.types.listOf lib.types.raw;
+      type = lib.types.listOf lib.undiaTypes.subscription;
       default = [ ];
       description = "Subscriptions";
     };

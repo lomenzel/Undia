@@ -1,11 +1,9 @@
 # modules/view/ui/layout.nix
-{
-  lib,
-  ...
-}:
+{ lib }:
 let
   inherit (lib) types;
-  mkComponent = import ./mkComponent.nix { inherit lib; };
+  componentImpl = (import ./component.nix { inherit lib; }).component;
+  component = args: componentImpl (args // { file = ./layout.nix; });
 
   # Semantic spacing scale: the target maps these to its own units (never pixels)
   spacingOption = default: {
@@ -20,11 +18,13 @@ let
   };
 in
 {
-  config.UI = {
-
-    RowLayout = mkComponent {
+  components = {
+    RowLayout = component {
       name = "RowLayout";
+      description = "Row layout for children.";
       primary = types.listOf types.attrs; # nodes
+      primaryDescription = "Child nodes laid out horizontally.";
+      primaryName = "children";
       options = {
         spacing = spacingOption "small";
         wrap = {
@@ -56,9 +56,12 @@ in
       toChildren = children: _: children;
     };
 
-    ColumnLayout = mkComponent {
+    ColumnLayout = component {
       name = "ColumnLayout";
+      description = "Column layout for children.";
       primary = types.listOf types.attrs; # nodes
+      primaryDescription = "Child nodes laid out vertically.";
+      primaryName = "children";
       options = {
         spacing = spacingOption "medium";
       };
@@ -67,9 +70,12 @@ in
     };
 
     # A titled group of content on its own surface.
-    Card = mkComponent {
+    Card = component {
       name = "Card";
+      description = "Titled group of content on a surface.";
       primary = types.listOf types.attrs; # nodes
+      primaryDescription = "Child nodes displayed inside the card.";
+      primaryName = "children";
       options = {
         title = {
           type = types.str;
@@ -87,9 +93,12 @@ in
     };
 
     # A heading, a separator and the content that belongs to it.
-    Section = mkComponent {
+    Section = component {
       name = "Section";
+      description = "Titled section with content.";
       primary = types.listOf types.attrs; # nodes
+      primaryDescription = "Child nodes displayed inside the section.";
+      primaryName = "children";
       options = {
         title = {
           type = types.str;
@@ -102,21 +111,28 @@ in
     };
 
     # Groups input fields; the target decides how labels and fields are arranged.
-    Form = mkComponent {
+    Form = component {
       name = "Form";
+      description = "Groups related input fields.";
       primary = types.listOf types.attrs; # nodes
+      primaryDescription = "Child input fields and layout nodes.";
+      primaryName = "children";
       toProps = _: _: { };
       toChildren = children: _: children;
     };
 
-    Separator = mkComponent {
+    Separator = component {
       name = "Separator";
+      description = "Visual separator.";
       toProps = _: _: { };
     };
 
-    Page = mkComponent {
+    Page = component {
       name = "Page";
+      description = "Top-level page with navigation metadata.";
       primary = types.attrs;
+      primaryDescription = "Content displayed by the page.";
+      primaryName = "page";
       options = {
         id = {
           type = types.str;
@@ -128,7 +144,7 @@ in
           description = "Optional header title for the page.";
         };
         onBack = {
-          type = types.raw;
+          type = lib.undiaTypes.transition;
           default = null;
           description = "Optional back-button transition in the page header.";
         };
@@ -138,9 +154,12 @@ in
       toChildren = child: _: [ child ];
     };
 
-    PageStack = mkComponent {
+    PageStack = component {
       name = "PageStack";
+      description = "Stack of pages with an active page.";
       primary = types.listOf types.attrs;
+      primaryDescription = "Child pages in the stack.";
+      primaryName = "children";
       options = {
         activePage = {
           type = types.str;
