@@ -31,8 +31,8 @@ let
           };
       };
       namespace = "UndiaCore";
-      compileBatchSize = 5;
-      chunkSize = 5;
+      compileBatchSize = 10000;
+      chunkSize = 10000;
     }).mkDerivation
       pkgs;
 
@@ -91,8 +91,8 @@ in
         (lib.mkCppLibrary {
           value = ir;
           namespace = "UndiaApp";
-          compileBatchSize = 5;
-          chunkSize = 5;
+          compileBatchSize = 50;
+          chunkSize = 50;
           shared = true;
         }).mkDerivation
           pkgs;
