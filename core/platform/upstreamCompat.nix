@@ -15,7 +15,7 @@
   ...
 }:
 let
-  ir = pkgs.lib.mkUndiaIR {
+  ir = pkgs.undiaPlatform.mkUndiaIR {
     modules = [ "${src}/${mainFile}" ];
     specialArgs = { inherit pkgs; };
   };

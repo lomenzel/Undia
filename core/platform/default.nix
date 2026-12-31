@@ -1,8 +1,33 @@
 { pkgs, inputs, ... }:
 let
   lib = pkgs.lib;
+
+  mkUndiaIR =
+    {
+      modules,
+      specialArgs ? { },
+      ...
+    }:
+    let
+      ir =
+        (lib.evalModules {
+          inherit specialArgs;
+          modules = modules ++ [
+            ../modules/default.nix
+          ];
+        }).config;
+    in
+    {
+      inherit (ir)
+        meta
+        init
+        reactive
+        ;
+    };
 in
 {
+  inherit mkUndiaIR;
+
   buildApplication =
     {
       modules ? throw "You must provide a list of modules to build an application.",
@@ -43,7 +68,7 @@ in
       else
         let
           modules' = if src != null then [ (import ("${src}/${mainFile}")) ] else modules;
-          ir = pkgs.lib.mkUndiaIR {
+          ir = mkUndiaIR {
             modules = modules';
             specialArgs = { inherit pkgs; };
           };
@@ -56,12 +81,10 @@ in
               old.passthru.extraTargets or { }
               // (lib.mapAttrs (
                 name: target:
-                target.buildApplication (
-                  lib.mkUndiaIR {
-                    modules = modules';
-                    specialArgs = { inherit pkgs; };
-                  }
-                )
+                target.buildApplication (mkUndiaIR {
+                  modules = modules';
+                  specialArgs = { inherit pkgs; };
+                })
               ) extraTargets);
           };
         }))

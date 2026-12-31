@@ -43,29 +43,34 @@
     {
       overlays.default = nixpkgs.lib.composeManyExtensions [
         wechselbalg.overlays.default
-        (final: prev: {
-          lib = prev.lib.extend (
-            lfinal: lprev:
-            coreLib {
-              lib = lfinal;
-            }
-          );
-
-          undiaPlatform = final.lib.recursiveUpdate (prev.undiaPlatform or { }) ({
-            buildApplication =
-              (import ./core/platform {
-                pkgs = final;
-                inherit inputs;
-              }).buildApplication;
-            targets = (prev.undiaPlatform.targets or { }) // {
-              kirigami = import ./targets/kirigami {
-                inherit (final) lib;
-                pkgs = final;
-                inherit self;
-              };
+        (
+          final: prev:
+          let
+            platform = import ./core/platform {
+              pkgs = final;
+              inherit inputs;
             };
-          });
-        })
+          in
+          {
+            lib = prev.lib.extend (
+              lfinal: lprev:
+              coreLib {
+                lib = lfinal;
+              }
+            );
+
+            undiaPlatform = final.lib.recursiveUpdate (prev.undiaPlatform or { }) ({
+              inherit (platform) buildApplication mkUndiaIR;
+              targets = (prev.undiaPlatform.targets or { }) // {
+                kirigami = import ./targets/kirigami {
+                  inherit (final) lib;
+                  pkgs = final;
+                  inherit self;
+                };
+              };
+            });
+          }
+        )
       ];
       formatter = eachSystem ({ system, ... }: treefmtEval.${system}.config.build.wrapper);
       checks =
