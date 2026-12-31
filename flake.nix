@@ -77,7 +77,12 @@
           in
           {
             fmt = treefmtEval.${system}.config.build.check self;
-            inherit (self') counter docsApp docsReactive;
+            inherit (self')
+              counter
+              docsApp
+              docsReactive
+              website
+              ;
           }
         );
 
@@ -86,6 +91,9 @@
           default = counter;
           counter = pkgs.undiaPlatform.buildApplication {
             src = ./examples/counter;
+          };
+          website = import ./website {
+            inherit pkgs docsApp docsReactive;
           };
           docsApp =
             (pkgs.nixosOptionsDoc {

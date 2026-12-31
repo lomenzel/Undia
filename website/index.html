@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Undia — Write your apps in pure Nix</title>
+    <meta
+      name="description"
+      content="Undia is a declarative framework for building desktop applications in pure Nix."
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#top">
+          <span class="brand-mark" aria-hidden="true">◆</span>
+          <span>Undia</span>
+          <span class="badge">alpha</span>
+        </a>
+        <nav class="nav" aria-label="Primary">
+          <a href="#quickstart">Quickstart</a>
+          <a href="#options">Options</a>
+          <a href="https://github.com/lomenzel/Undia" target="_blank" rel="noreferrer">GitHub</a>
+          <button
+            id="theme-toggle"
+            class="icon-btn"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle color theme"
+          >
+            ◐
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero container">
+        <h1>Write your apps in pure&nbsp;Nix.</h1>
+        <p class="hero-sub">
+          Undia lets you describe desktop applications as Nix modules—just like
+          NixOS or Home Manager. Your module produces a state machine and view
+          tree that targets compile into native binaries.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#quickstart">Get started</a>
+          <a class="btn btn-secondary" href="#options">Browse options</a>
+        </div>
+        <p class="status-note">
+          Early, experimental project — APIs are still evolving.
+        </p>
+      </section>
+
+      <section id="quickstart" class="section container">
+        <h2>Quickstart</h2>
+        <div class="grid-3">
+          <div class="card">
+            <div class="step-label">1. Create a project</div>
+            <pre><code id="cmd-init">mkdir my-app && cd my-app
+nix flake init -t github:lomenzel/Undia
+nix run</code></pre>
+            <button class="copy-btn" type="button" data-copy="cmd-init">Copy</button>
+          </div>
+
+          <div class="card">
+            <div class="step-label">2. Use the binary cache</div>
+            <pre><code id="cmd-cachix">cachix use undia</code></pre>
+            <button class="copy-btn" type="button" data-copy="cmd-cachix">Copy</button>
+            <p class="card-foot">
+              Speeds up first builds by pulling prebuilt <code>nixFork</code>,
+              <code>wechselbalg</code>, and the Kirigami runtime.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="step-label">3. Fork vs. upstream Nix</div>
+            <p class="card-body">
+              Undia automatically detects the
+              <a href="https://github.com/lomenzel/nix" target="_blank" rel="noreferrer">nixFork</a>.
+              On upstream Nix, enable <code>recursive-nix</code> in
+              <code>/etc/nix/nix.conf</code>:
+            </p>
+            <pre><code id="cmd-nixconf">experimental-features = nix-command flakes recursive-nix</code></pre>
+            <button class="copy-btn" type="button" data-copy="cmd-nixconf">Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="options" class="section container">
+        <div class="options-header">
+          <div>
+            <h2>Option Reference</h2>
+            <p class="muted">
+              Generated directly from Undia's module definitions. Press
+              <kbd>/</kbd> to search.
+            </p>
+          </div>
+          <div id="result-count" class="result-count" aria-live="polite"></div>
+        </div>
+
+        <div class="controls">
+          <div class="search-wrap">
+            <input
+              id="search"
+              type="search"
+              placeholder="Search options by name, description, or type..."
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Search options"
+            />
+            <button
+              id="clear-search"
+              class="clear-btn"
+              type="button"
+              aria-label="Clear search"
+              hidden
+            >
+              ×
+            </button>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Option scope">
+            <button class="tab active" type="button" role="tab" data-scope="all" aria-selected="true">
+              All
+            </button>
+            <button class="tab" type="button" role="tab" data-scope="app" aria-selected="false">
+              App module
+            </button>
+            <button class="tab" type="button" role="tab" data-scope="reactive" aria-selected="false">
+              Reactive module
+            </button>
+          </div>
+        </div>
+
+        <div id="group-chips" class="chips" aria-label="Filter by group"></div>
+
+        <div id="options-list" class="options-list">
+          <div class="empty-state">Loading options…</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer container">
+      <span>Undia</span>
+      <span class="dot">·</span>
+      <a href="https://github.com/lomenzel/Undia" target="_blank" rel="noreferrer">Source on GitHub</a>
+      <span class="dot">·</span>
+      <a href="https://undia.cachix.org" target="_blank" rel="noreferrer">Cachix</a>
+    </footer>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
