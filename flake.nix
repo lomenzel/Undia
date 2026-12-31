@@ -6,6 +6,14 @@
     wechselbalg.url = "github:lomenzel/wechselbalg";
     nixFork.url = "github:lomenzel/nix";
   };
+
+  nixConfig = {
+    extra-substituters = [ "https://undia.cachix.org" ];
+    extra-trusted-public-keys = [
+      "undia.cachix.org-1:iFFA3ue7Zgm0gkfankB5eMlwawhBVg6em3IuxNuxzsU="
+    ];
+  };
+
   outputs =
     {
       self,
@@ -111,5 +119,16 @@
             }).optionsJSON;
         }
       );
+
+      templates.default = {
+        path = ./templates/default;
+        description = "Minimal Undia desktop application";
+        welcomeText = ''
+          Created a new Undia project!
+
+          Edit `src/app.nix`, then run:
+            nix run
+        '';
+      };
     };
 }

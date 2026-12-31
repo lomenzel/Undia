@@ -8,32 +8,17 @@ This is an early, experimental project and APIs are far from stable.
 
 ## Getting started
 
-Add Undia as a flake input and apply its overlay in your `nixpkgs` configuration:
+### Run an example
 
-```nix
-{
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    undia.url = "github:lomenzel/Undia";
-  };
+nix run github:lomenzel/Undia#counter
 
-  outputs = { nixpkgs, undia, ... }:
-    let
-      system = "x86_64-linux";
-      pkgs = import nixpkgs {
-        inherit system;
-        overlays = [ undia.overlays.default ];
-      };
-    in
-    {
-      packages.${system}.default = pkgs.undiaPlatform.buildApplication {
-        src = ./src;
-      };
-    };
-}
+### Create your own application
+
+```sh
+mkdir my-app && cd my-app
+nix flake init -t github:lomenzel/Undia
+nix run
 ```
-
-`buildApplication` expects a directory containing an `app.nix` (or a `mainFile` of your choosing). An app module has three parts — `meta`, `init` (initial state + startup effect) and `reactive` (a function of `state` that returns a `view` tree and `subscriptions`). See [`examples/counter`](examples/counter/app.nix) for a complete, runnable app.
 
 ### Building with the fork (recommended) vs upstream Nix
 
