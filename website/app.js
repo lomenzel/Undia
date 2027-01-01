@@ -1,35 +1,21 @@
 (() => {
-  const state = {
-    options: [],
-    scope: "all",
-    group: "all",
-    query: "",
-  };
-
-  const els = {
-    list: document.getElementById("options-list"),
-    search: document.getElementById("search"),
-    clearSearch: document.getElementById("clear-search"),
-    count: document.getElementById("result-count"),
-    chips: document.getElementById("group-chips"),
-    tabs: Array.from(document.querySelectorAll(".tab")),
-    themeToggle: document.getElementById("theme-toggle"),
-  };
-
   // --- Theme toggle ---
+  const themeToggle = document.getElementById("theme-toggle");
   const savedTheme = localStorage.getItem("undia-theme");
   if (savedTheme === "dark" || savedTheme === "light") {
     document.documentElement.setAttribute("data-theme", savedTheme);
   }
-  els.themeToggle.addEventListener("click", () => {
-    const isDark =
-      document.documentElement.getAttribute("data-theme") === "dark" ||
-      (!document.documentElement.hasAttribute("data-theme") &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches);
-    const next = isDark ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem("undia-theme", next);
-  });
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const isDark =
+        document.documentElement.getAttribute("data-theme") === "dark" ||
+        (!document.documentElement.hasAttribute("data-theme") &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+      const next = isDark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("undia-theme", next);
+    });
+  }
 
   // --- Copy buttons ---
   document.querySelectorAll(".copy-btn").forEach((btn) => {
@@ -39,15 +25,34 @@
       try {
         await navigator.clipboard.writeText(target.textContent);
         const orig = btn.textContent;
-        btn.textContent = "Copied!";
+        btn.textContent = "Copied";
         setTimeout(() => (btn.textContent = orig), 1400);
       } catch {
-        btn.textContent = "Copy failed";
+        btn.textContent = "Failed";
       }
     });
   });
 
-  // --- Helpers ---
+  // --- Options browser (only on /options/) ---
+  const listEl = document.getElementById("options-list");
+  if (!listEl) return;
+
+  const state = {
+    options: [],
+    scope: "all",
+    group: "all",
+    query: "",
+  };
+
+  const els = {
+    list: listEl,
+    search: document.getElementById("search"),
+    clearSearch: document.getElementById("clear-search"),
+    count: document.getElementById("result-count"),
+    chips: document.getElementById("group-chips"),
+    tabs: Array.from(document.querySelectorAll(".tab")),
+  };
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -64,7 +69,6 @@
     return JSON.stringify(val, null, 2);
   }
 
-  // Minimal XSS-safe markdown formatting for option descriptions
   function renderDescription(raw) {
     const text = extractText(raw).trim();
     if (!text) return "";
@@ -82,7 +86,6 @@
 
   function cleanDeclaration(decl) {
     const raw = typeof decl === "string" ? decl : decl && (decl.name || decl.url || "");
-    // Hide nix store hash prefix so paths look like core/modules/default.nix
     return raw.replace(/^\/nix\/store\/[^/]+\//, "");
   }
 
@@ -163,9 +166,7 @@
           .map((d) => `<code>${escapeHtml(d)}</code>`)
           .join(" ")}</dd>`
       : "";
-    const roBadge = opt.readOnly
-      ? `<span class="scope-pill">read-only</span>`
-      : "";
+    const roBadge = opt.readOnly ? `<span class="scope-pill">read-only</span>` : "";
 
     return `
       <article id="${escapeHtml(opt.id)}" class="option-card">
@@ -211,7 +212,6 @@
     els.list.innerHTML = filtered.map(renderOptionCard).join("");
   }
 
-  // --- Events ---
   els.search.addEventListener("input", (e) => {
     state.query = e.target.value;
     renderList();
@@ -250,13 +250,11 @@
     }
   });
 
-  // --- Load JSON ---
   async function load() {
     try {
-      const appRes = await fetch("./data/app.json");
-      if (!appRes.ok) {
-        throw new Error("Failed to fetch options JSON");
-      }
+      const dataUrl = document.body.dataset.dataUrl || "./data/app.json";
+      const appRes = await fetch(dataUrl);
+      if (!appRes.ok) throw new Error("Failed to fetch options JSON");
       const appJson = await appRes.json();
 
       state.options = normalizeOptions(appJson).sort((a, b) =>
@@ -266,7 +264,6 @@
       renderChips();
       renderList();
 
-      // Jump to deep-linked option after options finish rendering
       if (location.hash && location.hash.length > 1) {
         const target = document.getElementById(location.hash.slice(1));
         if (target) target.scrollIntoView();

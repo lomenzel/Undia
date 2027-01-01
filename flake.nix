@@ -140,8 +140,12 @@
           uebe-pyramide = pkgs.undiaPlatform.buildApplication {
             src = ./examples/uebe-pyramide;
           };
+          screenshots = import ./website/screenshots.nix {
+            inherit pkgs uebe-pyramide;
+          };
           website = import ./website {
-            inherit pkgs docsApp;
+            inherit pkgs docsApp screenshots;
+            exampleAppNix = ./templates/default/src/app.nix;
           };
           docsApp =
             (pkgs.nixosOptionsDoc {

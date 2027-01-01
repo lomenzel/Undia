@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Undia — Write your apps in pure Nix</title>
-  <meta name="description" content="Undia is a declarative framework for building desktop applications in pure Nix." />
+  <title>Undia — Pure-Nix desktop apps</title>
+  <meta name="description" content="Write desktop applications as Nix modules, compiled to C++ via wechselbalg and rendered with Qt/Kirigami." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="icon" type="image/svg+xml" href="./favicon-dark.svg" media="(prefers-color-scheme: dark)" />
   <link rel="stylesheet" href="./style.css" />
@@ -14,109 +14,188 @@
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="#top">
-        <img class="brand-mark" src="./logo.svg" alt="" width="32" height="29" aria-hidden="true" />
+      <a class="brand" href="./">
+        <img class="brand-mark" src="./logo.svg" alt="" width="28" height="17" aria-hidden="true" />
         <span>Undia</span>
-        <span class="badge">alpha</span>
+        <span class="tag">experimental</span>
       </a>
       <nav class="nav" aria-label="Primary">
-        <a href="#quickstart">Quickstart</a>
-        <a href="#options">Options</a>
+        <a href="#example">Example</a>
+        <a href="#status">Status</a>
+        <a href="#questions">Design questions</a>
+        <a href="./options/">Options</a>
         <a href="https://github.com/lomenzel/Undia" target="_blank" rel="noreferrer">GitHub</a>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme"
-          title="Toggle color theme">
-          ◐
-        </button>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle color theme">◐</button>
       </nav>
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero container">
-      <h1>Write your apps in pure&nbsp;Nix.</h1>
-      <p class="hero-sub">
-        Undia lets you describe desktop applications as Nix modules—just like
-        NixOS or Home Manager. Your module produces a state machine and view
-        tree that targets compile into native binaries.
+  <main class="container">
+    <section class="intro">
+      <h1>Desktop apps written as Nix modules.</h1>
+      <p class="lead">
+        Undia turns <code>meta</code>, <code>init</code>, and <code>reactive</code> into an Elm-style state machine compiled to C++ via
+        <a href="https://github.com/lomenzel/wechselbalg" target="_blank" rel="noreferrer">wechselbalg</a>
+        and rendered natively with Qt/Kirigami.
       </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#quickstart">Get started</a>
-        <a class="btn btn-secondary" href="#options">Browse options</a>
+
+      <div class="try-box">
+        <div class="cmd-row">
+          <pre><code id="cmd-run">nix run --accept-flake-config github:lomenzel/Undia#uebe-pyramide</code></pre>
+          <button class="copy-btn" type="button" data-copy="cmd-run">Copy</button>
+        </div>
+        <p class="micro-note">
+          Pulls prebuilt from <code>undia.cachix.org</code>—no <code>recursive-nix</code> needed to run the examples.
+          Also try <code>#counter</code>.
+          <span class="muted">On multi-user Nix installs, non-trusted users may need to configure the substituter on the daemon.</span>
+        </p>
       </div>
-      <p class="status-note">
-        Early, experimental project — APIs are still evolving.
+
+      <p class="intro-links">
+        <a href="https://github.com/lomenzel/Undia" target="_blank" rel="noreferrer">Source on GitHub</a>
+        <span class="dot">·</span>
+        <a href="https://matrix.to/#/#undia:menzel.lol" target="_blank" rel="noreferrer">#undia:menzel.lol</a>
+        <span class="dot">·</span>
+        <a href="#questions">Open design questions ↓</a>
       </p>
     </section>
 
-    <section id="quickstart" class="section container">
-      <h2>Quickstart</h2>
-      <div class="grid-2">
+    <div class="wave-divider" aria-hidden="true">
+      <svg viewBox="0 0 960 16" preserveAspectRatio="none" fill="none">
+        <path d="M0 8 C 80 1, 160 15, 240 8 S 400 1, 480 8 S 640 15, 720 8 S 880 1, 960 8" stroke="currentColor" stroke-width="1.25" />
+      </svg>
+    </div>
 
-        <div class="card">
-          <div class="step-label">1. Install nix and enable these experimental features</div>
-          <pre><code id="cmd-nixconf">experimental-features = nix-command flakes recursive-nix</code></pre>
-          <button class="copy-btn" type="button" data-copy="cmd-nixconf">Copy</button>
+    <section id="example" class="section">
+      <h2>What an app looks like</h2>
+      <p class="section-sub">
+        Left: the starter template from <code>templates/default/src/app.nix</code>.
+        Right: <code>uebe-pyramide</code>, rendered offscreen in Nix from the current build.
+      </p>
+
+      <div class="showcase">
+        <figure class="panel code-panel">
+          <figcaption class="panel-head">
+            <span>templates/default/src/app.nix</span>
+            <a href="https://github.com/lomenzel/Undia/blob/master/templates/default/src/app.nix" target="_blank" rel="noreferrer">raw</a>
+          </figcaption>
+          <pre class="source-code"><code>@EXAMPLE_APP_NIX@</code></pre>
+        </figure>
+
+        <figure class="panel shot-panel">
+          <figcaption class="panel-head">
+            <span>examples/uebe-pyramide</span>
+            <a href="https://github.com/lomenzel/Undia/tree/master/examples/uebe-pyramide" target="_blank" rel="noreferrer">source</a>
+          </figcaption>
+          <div class="shot-frame">
+            <img class="shot shot-light" src="./assets/uebe-pyramide-light.png" alt="Übe-Pyramide running in KDE Breeze Light" loading="lazy" />
+            <img class="shot shot-dark" src="./assets/uebe-pyramide-dark.png" alt="Übe-Pyramide running in KDE Breeze Dark" loading="lazy" />
+          </div>
+          <p class="shot-caption">
+            A piano practice helper I built because I kept replaying only the bars I already knew.
+            German UI for now; exercises persistence, file watching, timers, undo, and weighted random selection.
+          </p>
+        </figure>
+      </div>
+    </section>
+
+    <section id="status" class="section">
+      <h2>Where things stand</h2>
+      <div class="cols-2">
+        <div class="panel info-panel">
+          <h3>Working today</h3>
+          <ul class="plain-list">
+            <li><strong>Pure-Nix state machine → C++20 binary.</strong> Apps are evaluated with <code>lib.evalModules</code> and rendered natively with Qt6/Kirigami.</li>
+            <li><strong>Deterministic fuzzing in <code>checkPhase</code>.</strong> Every built app runs <code>undia-kirigami-fuzz</code> against its own UI handlers and prints a Nix-formatted repro trace on failure.</li>
+            <li><strong>Runtime primitives.</strong> JSON storage with <code>QFileSystemWatcher</code> sync across instances, <code>Time.every</code> / <code>Time.after</code>, <code>RandomInt</code>, and 16 semantic Kirigami components.</li>
+            <li><strong>Generated docs &amp; screenshots.</strong> Both the <a href="./options/">option reference</a> and the screenshot above are built directly from the repo in Nix.</li>
+          </ul>
         </div>
-        <div class="card">
-          <div class="step-label">1. Create a project</div>
-          <pre><code id="cmd-init">mkdir my-app && cd my-app
+
+        <div class="panel info-panel rough-panel">
+          <h3>Rough edges</h3>
+          <ul class="plain-list">
+            <li><strong>Kirigami only until beta / 1.0.</strong> Web, GTK, Android, iOS, and Terminal targets are later possibilities, not shipped features.</li>
+            <li><strong>Internal Nix fork for source builds.</strong> Building from source uses <code>recursive-nix</code> inside <code>upstreamCompat.nix</code> to run a fork with <code>reify</code> / <code>sameFunction</code>. You do not replace your system Nix.</li>
+            <li><strong>Early alpha ergonomics.</strong> APIs change freely, there is no hot reload, and there is no static type system beyond <code>evalModules</code> option checks.</li>
+            <li><strong>Docs are minimal.</strong> Start with the two examples and the <a href="./options/">option reference</a>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section">
+      <h2>Build your own</h2>
+      <div class="cols-2">
+        <div class="panel step-panel">
+          <div class="step-label">1. Enable experimental features</div>
+          <p class="step-desc">Add these to <code>nix.conf</code> (or <code>nix.settings.experimental-features</code> on NixOS) so source builds can invoke the compatibility derivation.</p>
+          <div class="cmd-row">
+            <pre><code id="cmd-nixconf">experimental-features = nix-command flakes recursive-nix</code></pre>
+            <button class="copy-btn" type="button" data-copy="cmd-nixconf">Copy</button>
+          </div>
+        </div>
+
+        <div class="panel step-panel">
+          <div class="step-label">2. Initialize from the template</div>
+          <p class="step-desc">Creates a minimal flake with <code>src/app.nix</code>. Check <code>examples/</code> for larger apps and <a href="./options/">Options</a> for every component, effect, and subscription.</p>
+          <div class="cmd-row">
+            <pre><code id="cmd-init">mkdir my-app && cd my-app
 nix flake init -t github:lomenzel/Undia
 nix run</code></pre>
-          <button class="copy-btn" type="button" data-copy="cmd-init">Copy</button>
+            <button class="copy-btn" type="button" data-copy="cmd-init">Copy</button>
+          </div>
         </div>
-
-
       </div>
     </section>
 
-    <section id="options" class="section container">
-      <div class="options-header">
-        <div>
-          <h2>Option Reference</h2>
-          <p class="muted">
-            Generated directly from Undia's module definitions. Press
-            <kbd>/</kbd> to search.
-          </p>
-        </div>
-        <div id="result-count" class="result-count" aria-live="polite"></div>
-      </div>
+    <section id="questions" class="section">
+      <h2>Open design questions</h2>
+      <p class="section-sub">
+        Three architectural trade-offs that are still unsettled before 1.0.
+        If you have concrete opinions or prior art, drop by
+        <a href="https://matrix.to/#/#undia:menzel.lol" target="_blank" rel="noreferrer">#undia:menzel.lol</a>
+        or open an issue on
+        <a href="https://github.com/lomenzel/Undia/issues" target="_blank" rel="noreferrer">GitHub</a>.
+      </p>
 
-      <div class="controls">
-        <div class="search-wrap">
-          <input id="search" type="search" placeholder="Search options by name, description, or type..."
-            autocomplete="off" spellcheck="false" aria-label="Search options" />
-          <button id="clear-search" class="clear-btn" type="button" aria-label="Clear search" hidden>
-            ×
-          </button>
-        </div>
-
-        <div class="tabs" role="tablist" aria-label="Option scope">
-          <button class="tab active" type="button" role="tab" data-scope="all" aria-selected="true">
-            All
-          </button>
-          <button class="tab" type="button" role="tab" data-scope="app" aria-selected="false">
-            App module
-          </button>
-          <button class="tab" type="button" role="tab" data-scope="reactive" aria-selected="false">
-            Reactive module
-          </button>
-        </div>
-      </div>
-
-      <div id="group-chips" class="chips" aria-label="Filter by group"></div>
-
-      <div id="options-list" class="options-list">
-        <div class="empty-state">Loading options…</div>
-      </div>
+      <ol class="questions-list">
+        <li>
+          <strong>Callback model.</strong>
+          UI handlers return <code>{ state, effect }</code> closures directly, effect callbacks have the shape <code>result: state: { state, effect }</code>, and <code>init</code> defers its initial effect as <code>effect = { config, ... }: ...</code>.
+          How does that hold up compared to classic Elm message/union updates once apps grow?
+        </li>
+        <li>
+          <strong>Component constructor shape (<code>core/modules/view/ui/mkComponent.nix</code>).</strong>
+          Constructors accept <code>Component primary</code>, <code>Component { opts... } primary</code>, or <code>Component { opts... }</code>, validating unknown, missing, and unrouted options at eval time.
+          It makes module-level abstractions flexible, at the cost of looser call conventions.
+        </li>
+        <li>
+          <strong><code>upstreamCompat.nix</code>.</strong>
+          Generating a sub-flake inside <code>recursive-nix</code> keeps users off a custom system Nix binary, at the cost of invalidating the outer derivation on every edit to <code>app.nix</code>.
+          Are there cleaner patterns for shipping Nix AST-introspection features today?
+        </li>
+      </ol>
     </section>
   </main>
 
   <footer class="footer container">
-    <span>Undia</span>
-    <span class="dot">·</span>
-    <a href="https://github.com/lomenzel/Undia" target="_blank" rel="noreferrer">Source on GitHub</a>
-    <span class="dot">·</span>
-    <a href="https://undia.cachix.org" target="_blank" rel="noreferrer">Cachix</a>
+    <p class="colophon">
+      Started December 2025. A spring 2026 <a href="https://github.com/lomenzel/bachelorarbeit" target="_blank" rel="noreferrer">bachelor thesis</a> on compiling Nix to C++ and JS with Nix became
+      <a href="https://github.com/lomenzel/wechselbalg" target="_blank" rel="noreferrer">wechselbalg</a>;
+      Undia grew out of that.
+      <br />
+      <em>Name:</em> Old High German <em>undia</em> (“wave”) → <em>Undine</em> → <em>Nixe</em> → Nix; the wave doubles as a λ. The sun arc is just a pun on Spanish <em>un día</em>.
+    </p>
+    <div class="footer-links">
+      <a href="./options/">Options</a>
+      <span class="dot">·</span>
+      <a href="https://github.com/lomenzel/Undia" target="_blank" rel="noreferrer">GitHub</a>
+      <span class="dot">·</span>
+      <a href="https://matrix.to/#/#undia:menzel.lol" target="_blank" rel="noreferrer">Matrix (#undia:menzel.lol)</a>
+      <span class="dot">·</span>
+      <a href="https://undia.cachix.org" target="_blank" rel="noreferrer">Cachix</a>
+    </div>
   </footer>
 
   <script src="./app.js" defer></script>

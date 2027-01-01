@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Options — Undia</title>
+  <meta name="description" content="Generated option reference for Undia application and reactive modules." />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="../favicon-dark.svg" media="(prefers-color-scheme: dark)" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+
+<body data-data-url="../data/app.json">
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="../">
+        <img class="brand-mark" src="../logo.svg" alt="" width="28" height="17" aria-hidden="true" />
+        <span>Undia</span>
+        <span class="tag">experimental</span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="../">Overview</a>
+        <a href="./" class="active-nav">Options</a>
+        <a href="https://github.com/lomenzel/Undia" target="_blank" rel="noreferrer">GitHub</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle color theme">◐</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section options-page-section">
+      <div class="options-header">
+        <div>
+          <h1>Option Reference</h1>
+          <p class="section-sub">
+            Generated directly from Undia's module definitions. Press <kbd>/</kbd> to search.
+          </p>
+        </div>
+        <div id="result-count" class="result-count" aria-live="polite"></div>
+      </div>
+
+      <div class="controls">
+        <div class="search-wrap">
+          <input id="search" type="search" placeholder="Search options by name, description, or type..." autocomplete="off" spellcheck="false" aria-label="Search options" />
+          <button id="clear-search" class="clear-btn" type="button" aria-label="Clear search" hidden>×</button>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Option scope">
+          <button class="tab active" type="button" role="tab" data-scope="all" aria-selected="true">All</button>
+          <button class="tab" type="button" role="tab" data-scope="app" aria-selected="false">App module</button>
+          <button class="tab" type="button" role="tab" data-scope="reactive" aria-selected="false">Reactive module</button>
+        </div>
+      </div>
+
+      <div id="group-chips" class="chips" aria-label="Filter by group"></div>
+
+      <div id="options-list" class="options-list">
+        <div class="empty-state">Loading options…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <div class="footer-links">
+      <a href="../">Overview</a>
+      <span class="dot">·</span>
+      <a href="https://github.com/lomenzel/Undia" target="_blank" rel="noreferrer">GitHub</a>
+      <span class="dot">·</span>
+      <a href="https://matrix.to/#/#undia:menzel.lol" target="_blank" rel="noreferrer">Matrix (#undia:menzel.lol)</a>
+      <span class="dot">·</span>
+      <a href="https://undia.cachix.org" target="_blank" rel="noreferrer">Cachix</a>
+    </div>
+  </footer>
+
+  <script src="../app.js" defer></script>
+</body>
+
+</html>
