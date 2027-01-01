@@ -97,12 +97,7 @@ let
             };
         }
   '';
-in
-pkgs.stdenv.mkDerivation {
-  pname = ir.meta.name;
-  version = "${ir.meta.version}-upstreamCompat-${target.name}";
-  dontUnpack = true;
-  installPhase = ''
+  installPhase = passthru: ''
     export HOME=$(mktemp -d)
     mkdir sub
     cp ${flake} sub/flake.nix
@@ -116,12 +111,18 @@ pkgs.stdenv.mkDerivation {
     NIX_BIN="${nixFork.packages.${pkgs.stdenv.buildPlatform.system}.default}/bin/nix"
     COMMON_FLAGS="--offline --extra-experimental-features 'flakes nix-command pipe-operators ast-introspection' --option flake-registry \"\" ${collectInputs "core" inputs} ${collectInputs "target" target.input.inputs} ${extraInputsOverrides}"
 
-    eval "$NIX_BIN build -L .#default $COMMON_FLAGS"
+    eval "$NIX_BIN build -L .#default${passthru} $COMMON_FLAGS"
 
     ls -lah
     # ./result is a symlink to the store: copy the tree it points at, not the link
     cp -rL ./result $out
   '';
+in
+pkgs.stdenv.mkDerivation {
+  pname = ir.meta.name;
+  version = "${ir.meta.version}-upstreamCompat-${target.name}";
+  dontUnpack = true;
+  installPhase = installPhase "";
   passthru = {
     extraTargets = builtins.mapAttrs (
       _: t:
@@ -136,7 +137,20 @@ pkgs.stdenv.mkDerivation {
 
       }
     ) extraTargets;
-  };
+  }
+  // (builtins.listToAttrs (
+    builtins.map (passthru: {
+      name = passthru;
+      value = pkgs.stdenv.mkDerivation {
+        pname = ir.meta.name + "-passthru-${passthru}";
+        version = "${ir.meta.version}-upstreamCompat-${target.name}";
+        dontUnpack = true;
+        installPhase = installPhase ".${passthru}";
+        dontFixup = true;
+        requiredSystemFeatures = [ "recursive-nix" ];
+      };
+    }) (target.requiredPassthrus or [ ])
+  ));
   dontFixup = true;
   requiredSystemFeatures = [ "recursive-nix" ];
 }

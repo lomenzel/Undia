@@ -68,7 +68,7 @@
       checks =
 
         eachSystem (
-          { system, ... }:
+          { system, pkgs }:
           let
             self' = self.packages.${system};
           in
@@ -80,6 +80,23 @@
               docsReactive
               website
               ;
+            counterFuzz = pkgs.runCommand "counter-fuzz" { } ''
+              set -e
+              appSo=$(find ${self'.counter.appLib}/lib -maxdepth 1 -name '*.so' | head -n 1)
+              test -n "$appSo" || { echo "no .so library in ${self'.counter.appLib}/lib"; exit 1; }
+
+              for seed in 1 42 1337; do
+                tmpStorage=$(mktemp -d)
+                UNDIA_APP_LIB="$appSo" \
+                UNDIA_STORAGE_DIR="$tmpStorage" \
+                QT_QPA_PLATFORM=offscreen \
+                LC_ALL=C.UTF-8 \
+                  ${self'.counter.runtime}/bin/undia-kirigami-fuzz --steps 500 --seed "$seed"
+                rm -rf "$tmpStorage"
+              done
+              mkdir -p $out
+              touch $out/done
+            '';
           }
         );
 

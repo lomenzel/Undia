@@ -80,6 +80,11 @@ in
   input = self;
   name = "kirigami";
 
+  requiredPassthrus = [
+    "runtime"
+    "appLib"
+  ];
+
   buildApplication =
     ir:
     let
@@ -91,8 +96,8 @@ in
         (lib.mkCppLibrary {
           value = ir;
           namespace = "UndiaApp";
-          compileBatchSize = 50;
-          chunkSize = 50;
+          compileBatchSize = 5;
+          chunkSize = 5;
           shared = true;
         }).mkDerivation
           pkgs;
@@ -102,8 +107,25 @@ in
       version = ir.meta.version;
       dontUnpack = true;
       dontBuild = true;
+      doCheck = true;
 
       nativeBuildInputs = [ pkgs.makeWrapper ];
+
+      checkPhase = ''
+        runHook preCheck
+
+        appSo=$(find ${appLib}/lib -maxdepth 1 -name '*.so' | head -n 1)
+        test -n "$appSo" || { echo "no .so library in ${appLib}/lib"; exit 1; }
+
+        tmpStorage=$(mktemp -d)
+        UNDIA_APP_LIB="$appSo" \
+        UNDIA_STORAGE_DIR="$tmpStorage" \
+        QT_QPA_PLATFORM=offscreen \
+        LC_ALL=C.UTF-8 \
+          ${kirigamiRuntime}/bin/undia-kirigami-fuzz --steps 50 --seed 42
+
+        runHook postCheck
+      '';
 
       installPhase = ''
         appSo=$(find ${appLib}/lib -maxdepth 1 -name '*.so' | head -n 1)
@@ -115,6 +137,7 @@ in
       '';
 
       passthru.runtime = kirigamiRuntime;
+      passthru.appLib = appLib;
       meta.mainProgram = pname;
     };
 }

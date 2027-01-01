@@ -44,6 +44,30 @@ target_link_libraries(undia_app PRIVATE
     ${CMAKE_DL_LIBS}
 )
 
+qt_add_executable(undia_fuzz
+    src/fuzz_main.cpp
+    src/AppBridge.cpp
+    src/AppBridge.hpp
+    src/StorageManager.cpp
+    src/StorageManager.hpp
+    src/ValueCodec.hpp
+    src/app_interface.hpp
+)
+
+target_include_directories(undia_fuzz PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_options(undia_fuzz PRIVATE -rdynamic)
+
+target_link_libraries(undia_fuzz PRIVATE
+    Qt6::Core Qt6::Qml
+    "${UNDIA_CORE_ARCHIVE}"
+    ${CMAKE_DL_LIBS}
+)
+
 set_target_properties(undia_app PROPERTIES OUTPUT_NAME "${UNDIA_APP_NAME}")
-install(TARGETS undia_app RUNTIME DESTINATION bin)
+set_target_properties(undia_fuzz PROPERTIES OUTPUT_NAME "undia-kirigami-fuzz")
+install(TARGETS undia_app undia_fuzz RUNTIME DESTINATION bin)
 
