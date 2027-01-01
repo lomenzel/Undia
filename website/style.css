@@ -147,7 +147,10 @@ kbd {
 }
 
 .brand-mark {
-  color: var(--accent);
+  display: block;
+  width: 32px;
+  height: auto;
+  flex: 0 0 32px;
 }
 
 .badge {
