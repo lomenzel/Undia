@@ -76,8 +76,8 @@
             fmt = treefmtEval.${system}.config.build.check self;
             inherit (self')
               counter
+              uebe-pyramide
               docsApp
-              docsReactive
               website
               ;
             counterFuzz = pkgs.runCommand "counter-fuzz" { } ''
@@ -137,23 +137,16 @@
           counter = pkgs.undiaPlatform.buildApplication {
             src = ./examples/counter;
           };
+          uebe-pyramide = pkgs.undiaPlatform.buildApplication {
+            src = ./examples/uebe-pyramide;
+          };
           website = import ./website {
-            inherit pkgs docsApp docsReactive;
+            inherit pkgs docsApp;
           };
           docsApp =
             (pkgs.nixosOptionsDoc {
               warningsAreErrors = true;
               options = builtins.removeAttrs (appEval.options // generatedReactiveDocs [ "reactive" ]) [
-                "_module"
-                "uiComponents"
-                "effectEntries"
-                "subscriptionEntries"
-              ];
-            }).optionsJSON;
-          docsReactive =
-            (pkgs.nixosOptionsDoc {
-              warningsAreErrors = true;
-              options = builtins.removeAttrs (reactiveEval.options // generatedReactiveDocs [ ]) [
                 "_module"
                 "uiComponents"
                 "effectEntries"

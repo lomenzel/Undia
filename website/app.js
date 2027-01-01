@@ -86,8 +86,11 @@
     return raw.replace(/^\/nix\/store\/[^/]+\//, "");
   }
 
-  function normalizeOptions(json, scope) {
-    return Object.entries(json).map(([name, info]) => {
+  function normalizeOptions(json) {
+    return Object.entries(json).map(([rawName, info]) => {
+      const isReactive = rawName.startsWith("reactive.");
+      const name = isReactive ? rawName.slice("reactive.".length) : rawName;
+      const scope = isReactive ? "reactive" : "app";
       const group = name.split(".")[0];
       const description = extractText(info.description);
       const defaultText = extractText(info.default);
@@ -250,22 +253,15 @@
   // --- Load JSON ---
   async function load() {
     try {
-      const [appRes, reactiveRes] = await Promise.all([
-        fetch("./data/app.json"),
-        fetch("./data/reactive.json"),
-      ]);
-      if (!appRes.ok || !reactiveRes.ok) {
+      const appRes = await fetch("./data/app.json");
+      if (!appRes.ok) {
         throw new Error("Failed to fetch options JSON");
       }
-      const [appJson, reactiveJson] = await Promise.all([
-        appRes.json(),
-        reactiveRes.json(),
-      ]);
+      const appJson = await appRes.json();
 
-      state.options = [
-        ...normalizeOptions(appJson, "app"),
-        ...normalizeOptions(reactiveJson, "reactive"),
-      ].sort((a, b) => a.name.localeCompare(b.name));
+      state.options = normalizeOptions(appJson).sort((a, b) =>
+        a.name.localeCompare(b.name)
+      );
 
       renderChips();
       renderList();

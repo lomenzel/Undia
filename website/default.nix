@@ -1,7 +1,6 @@
 {
   pkgs,
   docsApp,
-  docsReactive,
 }:
 pkgs.stdenvNoCC.mkDerivation {
   pname = "undia-website";
@@ -14,7 +13,6 @@ pkgs.stdenvNoCC.mkDerivation {
     mkdir -p $out/data
     cp index.html style.css app.js $out/
     cp ${docsApp}/share/doc/nixos/options.json $out/data/app.json
-    cp ${docsReactive}/share/doc/nixos/options.json $out/data/reactive.json
 
     runHook postInstall
   '';
