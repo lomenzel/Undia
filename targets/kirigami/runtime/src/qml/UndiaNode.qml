@@ -366,7 +366,7 @@ Loader {
             }
             Item {
                 Layout.fillWidth: true
-                visible: root.props.align === "center"
+                visible: (root.props.align || "start") !== "end"
             }
         }
     }
