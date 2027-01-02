@@ -7,9 +7,7 @@
 let
   escapedExample = pkgs.lib.escapeXML (builtins.readFile exampleAppNix);
   renderedIndex = pkgs.writeText "index.html" (
-    builtins.replaceStrings [ "@EXAMPLE_APP_NIX@" ] [ escapedExample ] (
-      builtins.readFile ./index.html
-    )
+    builtins.replaceStrings [ "@EXAMPLE_APP_NIX@" ] [ escapedExample ] (builtins.readFile ./index.html)
   );
 in
 pkgs.stdenvNoCC.mkDerivation {

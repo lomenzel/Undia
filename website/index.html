@@ -22,7 +22,6 @@
       <nav class="nav" aria-label="Primary">
         <a href="#example">Example</a>
         <a href="#status">Status</a>
-        <a href="#questions">Design questions</a>
         <a href="./options/">Options</a>
         <a href="https://github.com/lomenzel/Undia" target="_blank" rel="noreferrer">GitHub</a>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle color theme">◐</button>
@@ -47,16 +46,13 @@
         <p class="micro-note">
           Pulls prebuilt from <code>undia.cachix.org</code>—no <code>recursive-nix</code> needed to run the examples.
           Also try <code>#counter</code>.
-          <span class="muted">On multi-user Nix installs, non-trusted users may need to configure the substituter on the daemon.</span>
-        </p>
+       </p>
       </div>
 
       <p class="intro-links">
         <a href="https://github.com/lomenzel/Undia" target="_blank" rel="noreferrer">Source on GitHub</a>
         <span class="dot">·</span>
         <a href="https://matrix.to/#/#undia:menzel.lol" target="_blank" rel="noreferrer">#undia:menzel.lol</a>
-        <span class="dot">·</span>
-        <a href="#questions">Open design questions ↓</a>
       </p>
     </section>
 
@@ -68,16 +64,12 @@
 
     <section id="example" class="section">
       <h2>What an app looks like</h2>
-      <p class="section-sub">
-        Left: the starter template from <code>templates/default/src/app.nix</code>.
-        Right: <code>uebe-pyramide</code>, rendered offscreen in Nix from the current build.
-      </p>
 
       <div class="showcase">
         <figure class="panel code-panel">
           <figcaption class="panel-head">
             <span>templates/default/src/app.nix</span>
-            <a href="https://github.com/lomenzel/Undia/blob/master/templates/default/src/app.nix" target="_blank" rel="noreferrer">raw</a>
+            <a href="https://github.com/lomenzel/Undia/blob/master/templates/default/src/app.nix" target="_blank" rel="noreferrer">source</a>
           </figcaption>
           <pre class="source-code"><code>@EXAMPLE_APP_NIX@</code></pre>
         </figure>
@@ -129,9 +121,9 @@
       <div class="cols-2">
         <div class="panel step-panel">
           <div class="step-label">1. Enable experimental features</div>
-          <p class="step-desc">Add these to <code>nix.conf</code> (or <code>nix.settings.experimental-features</code> on NixOS) so source builds can invoke the compatibility derivation.</p>
+          <p class="step-desc">They are neede so source builds can invoke the compatibility derivation.</p>
           <div class="cmd-row">
-            <pre><code id="cmd-nixconf">experimental-features = nix-command flakes recursive-nix</code></pre>
+            <pre><code id="cmd-nixconf">nix-command flakes recursive-nix</code></pre>
             <button class="copy-btn" type="button" data-copy="cmd-nixconf">Copy</button>
           </div>
         </div>
@@ -149,34 +141,6 @@ nix run</code></pre>
       </div>
     </section>
 
-    <section id="questions" class="section">
-      <h2>Open design questions</h2>
-      <p class="section-sub">
-        Three architectural trade-offs that are still unsettled before 1.0.
-        If you have concrete opinions or prior art, drop by
-        <a href="https://matrix.to/#/#undia:menzel.lol" target="_blank" rel="noreferrer">#undia:menzel.lol</a>
-        or open an issue on
-        <a href="https://github.com/lomenzel/Undia/issues" target="_blank" rel="noreferrer">GitHub</a>.
-      </p>
-
-      <ol class="questions-list">
-        <li>
-          <strong>Callback model.</strong>
-          UI handlers return <code>{ state, effect }</code> closures directly, effect callbacks have the shape <code>result: state: { state, effect }</code>, and <code>init</code> defers its initial effect as <code>effect = { config, ... }: ...</code>.
-          How does that hold up compared to classic Elm message/union updates once apps grow?
-        </li>
-        <li>
-          <strong>Component constructor shape (<code>core/modules/view/ui/mkComponent.nix</code>).</strong>
-          Constructors accept <code>Component primary</code>, <code>Component { opts... } primary</code>, or <code>Component { opts... }</code>, validating unknown, missing, and unrouted options at eval time.
-          It makes module-level abstractions flexible, at the cost of looser call conventions.
-        </li>
-        <li>
-          <strong><code>upstreamCompat.nix</code>.</strong>
-          Generating a sub-flake inside <code>recursive-nix</code> keeps users off a custom system Nix binary, at the cost of invalidating the outer derivation on every edit to <code>app.nix</code>.
-          Are there cleaner patterns for shipping Nix AST-introspection features today?
-        </li>
-      </ol>
-    </section>
   </main>
 
   <footer class="footer container">
