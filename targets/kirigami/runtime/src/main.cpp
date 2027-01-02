@@ -1,4 +1,5 @@
 #include <QApplication>
+#include <QByteArray>
 #include <QColor>
 #include <QDir>
 #include <QFileInfo>
@@ -12,6 +13,7 @@
 #include <QStyleHints>
 #include <QTimer>
 #include <QtGlobal>
+#include <QVector>
 #include <iostream>
 
 namespace {
@@ -42,7 +44,9 @@ bool readOptionValue(const QStringList &args, int &index, const QString &name, Q
     return false;
 }
 
-bool parseCli(const QStringList &args, CliOptions &opts) {
+bool parseCli(const QStringList &args, CliOptions &opts, QStringList &appArgs) {
+    appArgs.clear();
+    if (!args.isEmpty()) appArgs.push_back(args.first());
     for (int i = 1; i < args.size(); ++i) {
         const QString &arg = args.at(i);
         QString val;
@@ -83,6 +87,8 @@ bool parseCli(const QStringList &args, CliOptions &opts) {
                 return false;
             }
             opts.waitMs = ms;
+        } else {
+            appArgs.push_back(arg);
         }
     }
     return true;
@@ -168,13 +174,36 @@ void applyTheme(QApplication &app, const QString &theme) {
 } // namespace
 
 int main(int argc, char *argv[]) {
-    // QApplication (from QtWidgets) integrates with system QStyle and desktop palettes
-    QApplication app(argc, argv);
+    QStringList args;
+    args.reserve(argc);
+    for (int i = 0; i < argc; ++i)
+        args.push_back(QString::fromLocal8Bit(argv[i]));
 
     CliOptions opts;
-    if (!parseCli(QCoreApplication::arguments(), opts)) {
+    QStringList appArgs;
+    if (!parseCli(args, opts, appArgs))
+        return 2;
+    if ((opts.width > 0) != (opts.height > 0)) {
+        std::cerr << "undia: --width and --height must be provided together\n";
         return 2;
     }
+
+    // Keep runtime-only options out of QCoreApplication::arguments(), which
+    // AppBridge exposes to the app as flags.args.
+    QVector<QByteArray> argStorage;
+    argStorage.reserve(appArgs.size());
+    for (const QString &arg : appArgs)
+        argStorage.push_back(arg.toLocal8Bit());
+
+    QVector<char *> argPointers;
+    argPointers.reserve(argStorage.size() + 1);
+    for (QByteArray &arg : argStorage)
+        argPointers.push_back(arg.data());
+    argPointers.push_back(nullptr);
+
+    int appArgc = static_cast<int>(appArgs.size());
+    // QApplication (from QtWidgets) integrates with system QStyle and desktop palettes
+    QApplication app(appArgc, argPointers.data());
 
     // If no QQC2 style was explicitly forced in environment, prefer desktop style (e.g. org.kde.desktop / Breeze)
     if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE")) {

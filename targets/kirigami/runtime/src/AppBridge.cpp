@@ -3,8 +3,10 @@
 #include "app_interface.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cstdlib>
 #include <dlfcn.h>
+#include <limits>
 #include <stdexcept>
 #include <QCoreApplication>
 #include <QDebug>
@@ -338,6 +340,9 @@ std::vector<AppBridge::SubscriptionSpec> AppBridge::parseSubscriptions(const Val
             if (intervalMs <= 0) {
                 throw std::runtime_error("Sub.Time 'intervalMs' must be positive");
             }
+            if (intervalMs > std::numeric_limits<int>::max()) {
+                throw std::runtime_error("Sub.Time 'intervalMs' exceeds QTimer's maximum supported interval");
+            }
 
             const QString baseKey =
                 QStringLiteral("Time:Every:") + QString::number(intervalMs);
@@ -398,6 +403,7 @@ void AppBridge::commit(const Value &state, Frame &&frame) {
 
 void AppBridge::dispatch(int handlerId, const QVariant &payload) {
     if (handlerId < 0 || handlerId >= static_cast<int>(m_handlers.size())) return;
+    bool stateCommitted = false;
     try {
         Value handler = m_handlers[handlerId];
         Value arg = (!payload.isValid() || payload.isNull())
@@ -409,6 +415,7 @@ void AppBridge::dispatch(int handlerId, const QVariant &payload) {
         Value next = result["state"];
         Frame frame = renderFrame(next); // throws before anything is committed
         commit(next, std::move(frame));
+        stateCommitted = true;
 
         if (result.hasAttr("effect")) {
             Value eff = result["effect"];
@@ -419,10 +426,11 @@ void AppBridge::dispatch(int handlerId, const QVariant &payload) {
             runEffect(eff);
         }
     } catch (const std::exception &e) {
-        qWarning() << "undia: transition failed, keeping previous state:" << e.what();
-        // The tree is unchanged, but widgets that mirror state (a TextField
-        // mid-edit, a pressed slider, ...) already show the rejected value.
-        // Emit anyway so QML re-syncs from the last committed state.
+        if (stateCommitted)
+            qWarning() << "undia: transition effect failed after state commit:" << e.what();
+        else
+            qWarning() << "undia: transition failed, keeping previous state:" << e.what();
+        // Re-sync widgets that mirror state, especially after a rejected edit.
         emit treeChanged();
     }
 }
@@ -471,13 +479,22 @@ void AppBridge::runEffect(const Value &effect) {
     }
 
     if (type == QLatin1String("RandomInt")) {
-        const qint64 minVal = effect.hasAttr("min") ? effect["min"].asInt() : 1;
-        const qint64 maxVal = effect.hasAttr("max") ? effect["max"].asInt() : 2147483646;
+        Value minValue = Value::fromInt(1);
+        if (effect.hasAttr("min")) minValue = effect["min"];
+        minValue.force();
+        Value maxValue = Value::fromInt(2147483646);
+        if (effect.hasAttr("max")) maxValue = effect["max"];
+        maxValue.force();
+
+        const qint64 minVal = minValue.asInt();
+        const qint64 maxVal = maxValue.asInt();
         const qint64 lo = std::min(minVal, maxVal);
         const qint64 hi = std::max(minVal, maxVal);
-        const quint64 span = static_cast<quint64>(hi - lo) + 1ULL;
+        const quint64 span = static_cast<quint64>(hi) - static_cast<quint64>(lo) + 1ULL;
         const quint64 rnd = QRandomGenerator::global()->generate64();
-        const qint64 generated = lo + static_cast<qint64>(span ? (rnd % span) : 0ULL);
+        const quint64 offset = span == 0 ? rnd : rnd % span;
+        const quint64 generatedBits = static_cast<quint64>(lo) + offset;
+        const qint64 generated = std::bit_cast<qint64>(generatedBits);
 
         if (!effect.hasAttr("onResult")) return;
         Value cb = effect["onResult"];
@@ -547,6 +564,10 @@ void AppBridge::runEffect(const Value &effect) {
             qWarning() << "undia: TimeAfter 'delayMs' must not be negative";
             return;
         }
+        if (delayMs > std::numeric_limits<int>::max()) {
+            qWarning() << "undia: TimeAfter 'delayMs' exceeds QTimer's maximum supported interval";
+            return;
+        }
 
         if (!effect.hasAttr("onResult")) return;
         Value cb = effect["onResult"];
@@ -555,7 +576,7 @@ void AppBridge::runEffect(const Value &effect) {
 
         // Asynchronous by design: the callback runs on a later event-loop
         // turn, so applyTransitionResult injects the then-current m_state.
-        QTimer::singleShot(delayMs, this, [this, cb]() {
+        QTimer::singleShot(static_cast<int>(delayMs), this, [this, cb]() {
             try {
                 applyTransitionResult(cb(Value::fromSet({})));
             } catch (const std::exception &e) {
@@ -581,7 +602,7 @@ void AppBridge::syncTimeSubscriptions() {
             continue;
 
         QTimer *timer = new QTimer(this);
-        timer->setInterval(s.intervalMs);
+        timer->setInterval(static_cast<int>(s.intervalMs));
         const QString key = s.subKey;
         connect(timer, &QTimer::timeout, this, [this, key]() {
             auto it = std::find_if(m_activeSubs.begin(), m_activeSubs.end(),

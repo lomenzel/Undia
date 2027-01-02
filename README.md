@@ -1,25 +1,36 @@
 # Undia
 
-Undia is a framework for building applications in pure Nix. Apps are described in a Module similar to a NixOS or Home-Manager configuration. Undia then generates a State Machine and Metadata and passes this to the provided Targets. The targets then build the binaries.
+**Desktop apps written as Nix modules.**
 
-## Status
+Undia turns `meta`, `init`, and `reactive` into an Elm-style state machine, compiled to C++ via [wechselbalg](https://github.com/lomenzel/wechselbalg) and rendered natively with Qt/Kirigami. Apps are described as Nix modules, with a configuration style familiar from NixOS and Home-Manager.
 
-This is an early, experimental project and APIs are far from stable. The only target that exists for now is QML/Kirigami. Web / Android / iOS / Terminal targets would be great to have in the future
-
-## Getting started
-
-you need a nix installation and the following experimental features:
-  - nix-command
-  - flakes
-  - recursive-nix
-
-### Run an example
+Try an example:
 
 ```sh
-nix run github:lomenzel/Undia#counter
+nix run --accept-flake-config github:lomenzel/Undia#counter
 ```
 
-### Create your own application
+Prebuilt packages are available from `undia.cachix.org`, so running the examples does not require `recursive-nix`.
+
+## Where things stand
+
+Undia is experimental, and its APIs are still evolving. The QML/Kirigami target is working today; web, Android, iOS, and terminal targets are future possibilities.
+
+**Working today**
+
+- **Pure-Nix state machines → C++20 binaries.** Apps are evaluated with `lib.evalModules` and rendered with Qt6/Kirigami.
+- **Deterministic fuzzing.** Built apps exercise their UI handlers through `undia-kirigami-fuzz`.
+- **Runtime primitives.** JSON storage, file watching, timers, random integers, and semantic Kirigami components are available.
+
+**Rough edges**
+
+- **Kirigami only until beta / 1.0.** Other targets are later possibilities, not shipped features.
+- **Source builds use a compatibility layer.** `recursive-nix` is needed for source builds; you do not replace your system Nix.
+- **Early alpha ergonomics.** There is no hot reload yet, and APIs may change freely.
+
+## Build your own
+
+You need Nix with `nix-command`, `flakes`, and `recursive-nix` for source builds.
 
 ```sh
 mkdir my-app && cd my-app
@@ -27,4 +38,6 @@ nix flake init -t github:lomenzel/Undia
 nix run
 ```
 
-see `examples` to get inspired how apps are written
+The template creates a minimal `src/app.nix`. Check [examples](./examples/) for larger apps and the [option reference](./website/options/index.html) for components, effects, and subscriptions.
+
+[Source on GitHub](https://github.com/lomenzel/Undia) · [Matrix](https://matrix.to/#/#undia:menzel.lol)

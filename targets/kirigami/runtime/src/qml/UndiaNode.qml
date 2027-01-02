@@ -12,6 +12,8 @@ Loader {
     property var node: ({})
     property var app: null
 
+    readonly property string componentName: node && node.component ? node.component : ""
+
     // Layout intent per component. Reading attached properties ACROSS a Loader
     // boundary (item.Layout.fillWidth/...) is unreliable inside layouts: the
     // read can resolve against the wrong layout context and yield stale or
@@ -23,12 +25,14 @@ Loader {
         "Separator", "Message", "ProgressBar", "TextField", "Slider",
         "RangeSlider", "Page", "PageStack"
     ]
-    Layout.fillWidth: fillWidthComponents.indexOf(node.component) >= 0
-    Layout.fillHeight: node.component === "Page" || node.component === "PageStack"
+    readonly property bool fillsWidth: fillWidthComponents.indexOf(componentName) >= 0
+    readonly property bool fillsHeight: componentName === "Page" || componentName === "PageStack"
+    Layout.fillWidth: fillsWidth
+    Layout.fillHeight: fillsHeight
 
-    readonly property var props: node.props || ({})
-    readonly property var handlers: node.handlers || ({})
-    readonly property var kids: node.children || []
+    readonly property var props: node && node.props ? node.props : ({})
+    readonly property var handlers: node && node.handlers ? node.handlers : ({})
+    readonly property var kids: node && node.children ? node.children : []
 
     // semantic spacing step -> theme units
     function spacingFor(step) {
@@ -38,6 +42,14 @@ Loader {
         case "large":  return Kirigami.Units.largeSpacing
         default:       return Kirigami.Units.smallSpacing
         }
+    }
+
+    function hasFillWidthChild() {
+        for (const kid of root.kids) {
+            if (kid && fillWidthComponents.indexOf(kid.component) >= 0)
+                return true
+        }
+        return false
     }
 
     function componentFor(name, wrap) {
@@ -63,7 +75,7 @@ Loader {
         }
     }
 
-    sourceComponent: componentFor(node.component, Boolean(node.props && node.props.wrap))
+    sourceComponent: componentFor(componentName, Boolean(props.wrap))
 
     // ---------------------------------------------------------------- text
 
@@ -199,8 +211,7 @@ Loader {
                 Connections {
                     target: root.app
                     function onTreeChanged() {
-                        if (root.handlers.onChange !== undefined)
-                            Qt.callLater(field.syncFromModel)
+                        Qt.callLater(field.syncFromModel)
                     }
                 }
 
@@ -344,7 +355,6 @@ Loader {
                 model: root.kids.length
                 delegate: childDelegate
             }
-            Item { Layout.fillHeight: true }
         }
     }
 
@@ -366,7 +376,7 @@ Loader {
             }
             Item {
                 Layout.fillWidth: true
-                visible: (root.props.align || "start") !== "end"
+                visible: (root.props.align || "start") !== "end" && !root.hasFillWidthChild()
             }
         }
     }
@@ -408,7 +418,6 @@ Loader {
                     model: root.kids.length
                     delegate: childDelegate
                 }
-                Item { Layout.fillHeight: true }
             }
         }
     }
@@ -434,7 +443,6 @@ Loader {
                 model: root.kids.length
                 delegate: childDelegate
             }
-            Item { Layout.fillHeight: true }
         }
     }
 
@@ -449,7 +457,6 @@ Loader {
                 model: root.kids.length
                 delegate: childDelegate
             }
-            Item { Layout.fillHeight: true }
         }
     }
 
@@ -519,7 +526,7 @@ Loader {
 
                 Item {
                     width: pageScroll.availableWidth
-                    implicitHeight: (pageContentLoader.item && pageContentLoader.item.Layout.fillHeight)
+                    implicitHeight: Boolean(pageContentLoader.item && pageContentLoader.item.fillsHeight)
                                     ? pageScroll.availableHeight
                                     : (pageContentLoader.implicitHeight + Kirigami.Units.largeSpacing * 2)
 
@@ -530,7 +537,7 @@ Loader {
                                         Kirigami.Units.gridUnit * 40)
                         x: Math.max(Kirigami.Units.largeSpacing, (parent.width - width) / 2)
                         y: Kirigami.Units.largeSpacing
-                        height: (item && item.Layout.fillHeight)
+                        height: Boolean(item && item.fillsHeight)
                                 ? (parent.height - Kirigami.Units.largeSpacing * 2)
                                 : implicitHeight
                         source: root.kids.length > 0 ? "UndiaNode.qml" : ""
@@ -589,8 +596,8 @@ Loader {
 
             // Same explicit layout intent as the UndiaNode root; do NOT read
             // attached properties from `item` across this Loader boundary.
-            Layout.fillWidth: item && item.fillWidthComponents.indexOf(item.node.component) >= 0
-            Layout.fillHeight: item && (item.node.component === "Page" || item.node.component === "PageStack")
+            Layout.fillWidth: Boolean(item && item.fillsWidth)
+            Layout.fillHeight: Boolean(item && item.fillsHeight)
 
             Binding {
                 target: childLoader.item
@@ -610,7 +617,7 @@ Loader {
     Component {
         id: unsupportedComponent
         QQC2.Label {
-            text: "Unsupported component: " + (root.node.component || "")
+            text: "Unsupported component: " + root.componentName
             color: Kirigami.Theme.negativeTextColor
         }
     }

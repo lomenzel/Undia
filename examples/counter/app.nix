@@ -33,6 +33,7 @@
         ;
 
       isInt = str: (builtins.tryEval (lib.toIntBase10 str)).success;
+      isIntDraft = str: str == "" || str == "-" || isInt str;
 
       # every transition writes a new state and a noop effect; only the state differs
       go = newState: {
@@ -64,7 +65,7 @@
                   onChange =
                     newText:
                     go (
-                      if newText == "" || isInt newText then
+                      if isIntDraft newText then
                         state // { draft = newText; }
                       else
                         state // { edits = state.edits ++ [ ("Invalid input: " + newText) ]; }
@@ -114,7 +115,7 @@
             (Card
               ({
                 title = "Input log";
-                subtitle = builtins.toString (builtins.length state.edits);
+                subtitle = "Invalid inputs: " + builtins.toString (builtins.length state.edits);
               })
               [
                 (

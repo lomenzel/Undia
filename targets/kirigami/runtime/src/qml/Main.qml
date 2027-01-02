@@ -12,9 +12,11 @@ Kirigami.ApplicationWindow {
 
     AppBridge { id: bridge }
 
-    // A Page carries its own padding; a bare root view does not, so give it
-    // sensible window margins unless the app fills the whole window (Page).
-    readonly property bool rootIsPage: (bridge.tree["component"] || "") === "Page"
+    // Pages and page stacks fill the window; a bare root view needs margins.
+    readonly property bool rootIsPage: {
+        const c = bridge.tree["component"] || ""
+        return c === "Page" || c === "PageStack"
+    }
     readonly property real rootInset: rootIsPage ? 0 : Kirigami.Units.largeSpacing
 
     pageStack.initialPage: Kirigami.Page {

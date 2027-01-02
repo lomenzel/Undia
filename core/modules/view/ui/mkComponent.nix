@@ -82,7 +82,7 @@ let
       if overlap != [ ] then
         fail "toProps and toHandlers both produce: ${lib.concatStringsSep ", " overlap}"
       else if badHandlers != [ ] then
-        fail "handlers must be a function or a {{ state, effect }} record: ${lib.concatStringsSep ", " badHandlers}"
+        fail "handlers must be a function or a { state, effect } record: ${lib.concatStringsSep ", " badHandlers}"
       else if strayProps != [ ] then
         fail "props must be plain data, ${lib.concatStringsSep ", " strayProps} belongs in toHandlers"
       else if dropped != [ ] then
